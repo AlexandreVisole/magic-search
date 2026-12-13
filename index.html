@@ -1,25 +1,54 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Garimpo: descobertas musicais</title>
+<title>Magic Search</title>
 <style>
-:root{--bg:#17132b;--s:#241e42;--t:#f2efff;--a:#ffb83d;--m:#aaa3cc}
-body{margin:0 auto;max-width:640px;padding:20px;background:var(--bg);color:var(--t);font:16px system-ui,sans-serif}
-input,select,button{font:inherit;padding:10px;border-radius:8px;border:1px solid #463d73;background:var(--s);color:var(--t)}
-button{cursor:pointer}.p{background:var(--a);color:#17132b;border:0}
-.r{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.r>input,.r>select{flex:1;min-width:180px}
-li{padding:6px 0}li.on{color:var(--a)}small{color:var(--m)}
-</style></head><body>
-<h1>Garimpo</h1>
+:root{--ink:#14161a;--cream:#e6dcc6;--red:#d11f26;--mut:#9a9da4}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;font:15px/1.4 "Segoe UI",system-ui,sans-serif;color:#fff;background:linear-gradient(104deg,var(--ink) 0 52%,var(--cream) 52%)}
+main{display:grid;grid-template-columns:1fr minmax(300px,380px) 1fr;gap:28px;align-items:center;min-height:100vh;padding:28px 36px 96px}
+h1{margin:0 0 18px;font-size:34px;letter-spacing:-1px}h2{margin:20px 0 6px;font-size:18px}
+button,input,select{font:inherit;border-radius:10px;border:1px solid #363a42;background:#1f2227;color:#fff;padding:10px 12px}
+button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.p{background:var(--red);border-color:var(--red)}.w{background:#fff;color:var(--ink);border:0;box-shadow:0 6px 18px #0003;font-weight:600}
+.row{display:flex;gap:8px;margin:10px 0}.row input{flex:1;min-width:0}select{width:100%;margin-top:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{border-radius:99px;background:none;color:#ddd;padding:6px 12px}
+summary{cursor:pointer;color:var(--mut)}details{margin-bottom:6px}
+ol{list-style:none;margin:0;padding:0}li{display:flex;gap:12px;align-items:center;padding:8px;border-radius:10px}
+li img{width:42px;height:42px;border-radius:6px;background:#2a2d33}li div{display:flex;flex-direction:column;min-width:0}
+li b,li small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}li small{color:var(--mut)}
+li.on{background:#ffffff14;box-shadow:inset 3px 0 var(--red)}
+.deck{position:relative;justify-self:center;width:min(360px,72vw)}
+.disc{aspect-ratio:1;border-radius:50%;position:relative;box-shadow:0 30px 60px #0009;
+background:conic-gradient(from 20deg,#0000,#ffffff18 10%,#0000 25% 50%,#ffffff18 60%,#0000 75%),repeating-radial-gradient(circle,#0b0b0c 0 2px,#191b1e 2px 3px)}
+.label{position:absolute;inset:31%;border-radius:50%;background:#2a2d33 center/cover;border:4px solid #0b0b0c}
+.label::after{content:"";position:absolute;inset:46%;border-radius:50%;background:var(--cream)}
+.spin{animation:g 6s linear infinite}@keyframes g{to{transform:rotate(360deg)}}
+.arm{position:absolute;top:2%;right:-8%;width:62%;height:7px;background:linear-gradient(#e9e9e9,#a9a9a9);border-radius:4px;transform-origin:100% 50%;transform:rotate(-8deg);transition:transform .9s}
+.arm.on{transform:rotate(-30deg)}.arm::after{content:"";position:absolute;right:-12px;top:-9px;width:24px;height:24px;border-radius:50%;background:#2a2d33;border:3px solid #cfcfcf}
+.arm::before{content:"";position:absolute;left:-8px;top:-5px;width:22px;height:16px;background:#111;border-radius:3px}
+.r{color:var(--ink)}.r img{display:block;width:min(240px,100%);aspect-ratio:1;object-fit:cover;border-radius:8px;box-shadow:0 14px 34px #0004;margin-bottom:16px}
+.r h2{font-size:26px;margin:0}.r p{margin:4px 0;color:#5b5648}.r #art{color:var(--ink);font-weight:600}
+.r .row{flex-wrap:wrap}.r .g{background:none;color:var(--ink);border-color:#0003}#msg{min-height:1.4em;margin-top:14px}
+.eq{position:fixed;left:0;right:0;bottom:0;height:60px;display:flex;align-items:flex-end;gap:4px;padding:0 36px;pointer-events:none}
+.eq span{flex:1;height:12%;background:var(--red);opacity:.85}.play .eq span{animation:b 1.1s ease-in-out infinite alternate}
+@keyframes b{from{height:10%}to{height:var(--h)}}
+@media(prefers-reduced-motion:reduce){.spin,.play .eq span{animation:none}.arm{transition:none}}
+@media(max-width:900px){body{background:var(--ink)}main{display:flex;flex-direction:column;padding:20px 18px 96px;gap:22px}
+.deck{order:-1;width:min(260px,70vw)}.r{background:var(--cream);padding:20px;border-radius:18px;width:100%}}
+</style></head><body><main>
+<section class="l"><h1>Magic Search</h1>
 <details id="cfg"><summary>Configuração</summary>
-<div class="r"><input id="cid" placeholder="Client ID do Spotify"></div>
-<div class="r"><button class="p" onclick="login()">Conectar ao Spotify</button></div>
-<p>Histórico estendido (arquivos Streaming_History_Audio): <input type="file" multiple accept=".json" onchange="importar(this.files)"></p>
-</details>
-<div class="r"><select id="pl"></select></div>
-<div class="r"><input id="cmd" placeholder="descobrir heavy metal"><button class="p" onclick="run()">Enviar</button></div>
-<p><small>Comandos: descobrir [estilo] · parecido (com a playlist escolhida) · adicionar · adicionar em [playlist] · próxima · não gostei · pausar · continuar</small></p>
-<div class="r"><button onclick="run('adicionar')">Adicionar à playlist</button><button onclick="run('próxima')">Próxima</button><button onclick="run('não gostei')">Não gostei</button><button onclick="run('pausar')">Pausar</button><button onclick="run('continuar')">Continuar</button></div>
-<p id="msg" role="status"></p><ol id="list"></ol>
+<div class="row"><input id="cid" placeholder="Client ID do Spotify" aria-label="Client ID do Spotify"><button class="p" onclick="login()">Conectar ao Spotify</button></div>
+<p><small>Histórico estendido (Streaming_History_Audio): <input type="file" multiple accept=".json" onchange="importar(this.files)"></small></p></details>
+<select id="pl" aria-label="Playlist de destino"></select>
+<div class="row"><input id="cmd" placeholder="descobrir heavy metal" aria-label="Comando"><button class="p" onclick="run()">Enviar</button></div>
+<div class="chips"><button onclick="run('descobrir heavy metal')">Metal pesado</button><button onclick="run('descobrir latin')">Latinas</button><button onclick="run('descobrir focus')">Foco no trabalho</button><button onclick="run('descobrir workout')">Treino</button><button onclick="run('parecido')">Parecidas com a playlist</button></div>
+<h2>Fila</h2><ol id="list"></ol></section>
+<div class="deck"><div id="disc" class="disc"><div id="rotulo" class="label"></div></div><div id="arm" class="arm"></div></div>
+<section class="r"><img id="capa" alt="" hidden><h2 id="nome">Nada tocando</h2><p id="art">Envie um comando para começar</p><p id="alb"></p>
+<div class="row"><button class="w" onclick="run('adicionar')">Adicionar à playlist</button><button class="g" onclick="run('próxima')">Próxima</button><button class="g" onclick="run('não gostei')">Não gostei</button></div>
+<div class="row"><button class="g" onclick="run('pausar')">Pausar</button><button class="g" onclick="run('continuar')">Continuar</button></div>
+<p id="msg" role="status"></p></section></main><div class="eq" id="eq" aria-hidden="true"></div>
 <script>
 const $=id=>document.getElementById(id),URI=location.origin+location.pathname.replace(/index\.html$/,'');
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
@@ -101,7 +130,10 @@ async function descobrir(estilo){
     if(t){fila.push(t);vistos[a]=(vistos[a]|0)+1}
   }
   if(!fila.length)return say('Nada novo encontrado. Tente outro estilo, em inglês (ex.: reggaeton).');
-  $('list').replaceChildren(...fila.map(t=>{const li=document.createElement('li');li.dataset.id=t.id;li.textContent=t.name+' — '+t.artists[0].name;return li}));
+  $('list').replaceChildren(...fila.map(t=>{const li=document.createElement('li');li.dataset.id=t.id;
+    const im=document.createElement('img');im.alt='';im.src=t.album?.images?.at(-1)?.url||'';
+    const n=document.createElement('b');n.textContent=t.name;const r=document.createElement('small');r.textContent=t.artists[0].name;
+    const d=document.createElement('div');d.append(n,r);li.append(im,d);return li}));
   await api('/me/player/play','PUT',{uris:fila.map(t=>t.uri)});
   say(fila.length+' músicas novas tocando.');
 }
@@ -134,8 +166,20 @@ function importar(files){
     if(x.master_metadata_track_name)ouvidas.add(chave(x.master_metadata_album_artist_name,x.master_metadata_track_name));
   put('ouvidas',[...ouvidas]);say(ouvidas.size+' músicas marcadas como já ouvidas.')})().catch(()=>say('Arquivo inválido.'));
 }
-setInterval(async()=>{if(!fila.length)return;try{const t=await atual();marcar(chave(t.artists[0].name,t.name));
-  for(const li of $('list').children)li.className=li.dataset.id===t.id?'on':''}catch{}},15000);
+function agora(t,play){
+  const im=t.album?.images?.[0]?.url||'';
+  $('capa').src=im;$('capa').hidden=!im;$('nome').textContent=t.name;
+  $('art').textContent=t.artists.map(x=>x.name).join(', ');$('alb').textContent=t.album?.name||'';
+  $('rotulo').style.backgroundImage=im?`url(${im})`:'none';
+  $('disc').classList.toggle('spin',!!play);$('arm').classList.toggle('on',!!play);document.body.classList.toggle('play',!!play);
+}
+for(let i=0;i<48;i++){const e=document.createElement('span');e.style.setProperty('--h',(20+Math.random()*80)+'%');e.style.animationDelay=(-Math.random()*1.1)+'s';$('eq').append(e)}
+setInterval(async()=>{if(!get('tok'))return;try{
+  const j=await api('/me/player/currently-playing');
+  if(!j?.item){agora({name:'Nada tocando',artists:[],album:null},false);return}
+  const t=j.item,k=chave(t.artists[0].name,t.name);agora(t,j.is_playing);
+  if(j.is_playing&&!ouvidas.has(k))marcar(k);
+  for(const li of $('list').children)li.className=li.dataset.id===t.id?'on':''}catch{}},5000);
 (async()=>{
   try{
     const code=new URLSearchParams(location.search).get('code');
